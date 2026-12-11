@@ -4,6 +4,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
   require Logger
   import Core.Dependency, only: [call: 3]
 
+  alias Marites.Log.Car
   alias Marites.Mqtt.Publisher
   alias Marites.Vehicles.Vehicle.Summary
   alias Marites.Vehicles
@@ -41,7 +42,9 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
   @impl true
   def init(opts) do
     car_id = Keyword.fetch!(opts, :car_id)
-    namespace = Keyword.fetch!(opts, :namespace)
+    # Upstream TeslaMate #5611: :namespace may be absent (not nil) when
+    # MQTT_NAMESPACE is unset.
+    namespace = Keyword.get(opts, :namespace)
 
     deps = %{
       vehicles: Keyword.get(opts, :deps_vehicles, Vehicles),
@@ -63,6 +66,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
     values =
       %{}
       |> add_simple_values(summary)
+      |> add_vin(summary)
       |> add_car_latitude_longitude(summary)
       |> add_geofence(summary)
       |> add_active_route(summary)
@@ -118,6 +122,10 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
     Map.merge(map, Map.take(summary, @simple_values))
   end
 
+  # Upstream TeslaMate #5950: publish the VIN.
+  defp add_vin(map, %Summary{car: %Car{vin: vin}}), do: Map.put(map, :vin, vin)
+  defp add_vin(map, %Summary{}), do: map
+
   defp add_car_latitude_longitude(map, %Summary{} = summary) do
     lat_lng =
       case {summary.latitude, summary.longitude} do
@@ -137,7 +145,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
             latitude: lat,
             longitude: lon
           }
-          |> Jason.encode!()
+          |> encode_json()
 
         Map.put(map, :location, location)
     end
@@ -158,7 +166,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
       %{
         error: "No active route available"
       }
-      |> Jason.encode!()
+      |> encode_json()
 
     Map.merge(
       map,
@@ -188,7 +196,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
         location: location,
         error: nil
       }
-      |> Jason.encode!()
+      |> encode_json()
 
     Map.merge(map, %{
       active_route_destination: summary.active_route_destination,
@@ -212,5 +220,28 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriber do
   end
 
   defp to_str(%DateTime{} = datetime), do: DateTime.to_iso8601(datetime)
+  # Upstream TeslaMate #5967: to_string/1 of a Decimal is scientific ("1E+3")
+  # and Float.to_string/1 uses exponent notation when shorter ("1.3e4").
+  defp to_str(%Decimal{} = decimal), do: Decimal.to_string(decimal, :normal)
+  defp to_str(value) when is_float(value), do: plain_float(value)
   defp to_str(value), do: to_string(value)
+
+  # Jason writes floats like Float.to_string/1, so they are embedded with the
+  # plain digits instead. Structs (Decimals) are left to Jason.
+  defp encode_json(map), do: map |> plain_floats() |> Jason.encode!()
+
+  defp plain_floats(float) when is_float(float), do: Jason.Fragment.new(plain_float(float))
+  defp plain_floats(%_{} = struct), do: struct
+  defp plain_floats(map) when is_map(map), do: Map.new(map, fn {k, v} -> {k, plain_floats(v)} end)
+  defp plain_floats(list) when is_list(list), do: Enum.map(list, &plain_floats/1)
+  defp plain_floats(value), do: value
+
+  # Decimal.from_float/1 carries the same shortest digits as Float.to_string/1,
+  # which are written out in plain notation; whole numbers keep their ".0".
+  defp plain_float(float) do
+    case Decimal.from_float(float) do
+      %Decimal{exp: exp} = decimal when exp >= 0 -> Decimal.to_string(decimal, :normal) <> ".0"
+      decimal -> Decimal.to_string(decimal, :normal)
+    end
+  end
 end

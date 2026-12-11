@@ -524,7 +524,12 @@ defmodule Marites.Log do
             c_if is_nil(c.charger_phases) do
               c.charger_power
             else
-              type(^phases, :float) * c.charger_actual_current * c.charger_voltage / 1000.0
+              # Upstream TeslaMate #5592: fall back to charger_power when phase
+              # detection fails (phases nil) instead of dropping the row.
+              coalesce(
+                type(^phases, :float) * c.charger_actual_current * c.charger_voltage / 1000.0,
+                c.charger_power
+              )
             end *
               fragment(
                 "EXTRACT(epoch FROM (?))",
@@ -569,7 +574,7 @@ defmodule Marites.Log do
 
             :math.sqrt(r)
 
-          abs(round(p) - p) <= 0.3 ->
+          round(p) > 0 and abs(round(p) - p) <= 0.3 ->
             Logger.info("Phase correction: #{r} -> #{round(p)}", car_id: car_id)
             round(p)
 
