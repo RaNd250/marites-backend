@@ -6,6 +6,9 @@ config :marites, MaritesWeb.Endpoint,
   server: true,
   version: Application.spec(:marites, :vsn)
 
+# Session cookie: Secure + __Secure- prefix (see MaritesWeb.SessionOptions).
+config :marites, :secure_session_cookie, true
+
 config :logger,
   level: :info
 

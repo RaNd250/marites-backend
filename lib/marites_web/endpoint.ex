@@ -1,12 +1,10 @@
 defmodule MaritesWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :marites
 
-  @session_options [
-    store: :cookie,
-    key: "_Marites_key",
-    signing_salt: Application.compile_env!(:marites, :session_signing_salt),
-    same_site: "Strict"
-  ]
+  @session_options MaritesWeb.SessionOptions.build(
+                     Application.compile_env(:marites, :secure_session_cookie, false),
+                     Application.compile_env!(:marites, :session_signing_salt)
+                   )
 
   plug MaritesWeb.HealthCheck
   plug MaritesWeb.Plugs.SecurityHeaders
