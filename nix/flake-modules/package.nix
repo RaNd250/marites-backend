@@ -7,8 +7,10 @@
     , ...
     }:
     let
-      elixir = pkgs.beam.packages.erlang_26.elixir_1_19;
-      beamPackages = pkgs.beam.packagesWith pkgs.beam.interpreters.erlang_26;
+      # erlang_26 can't compile cowlib >= 2.20 (uses the `maybe ... ?= ... end`
+      # EEP49 syntax, which OTP only enables by default from OTP 27 onward).
+      elixir = pkgs.beam.packages.erlang_27.elixir_1_19;
+      beamPackages = pkgs.beam.packagesWith pkgs.beam.interpreters.erlang_27;
 
       src = ../..;
       version = builtins.readFile "${src}/VERSION";

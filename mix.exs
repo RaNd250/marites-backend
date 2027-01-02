@@ -56,6 +56,9 @@ defmodule Marites.MixProject do
       {:gettext, "~> 1.0", override: true},
       {:jason, "~> 1.4"},
       {:mock, "~> 0.3", only: :test},
+      # mock 0.3.9 pins meck ~> 0.9.2, which fails to compile on OTP 29
+      # (expression-form catch removed); meck 1.3 keeps the API mock uses
+      {:meck, "~> 1.3", override: true, only: :test},
       {:nimble_csv, "~> 1.3"},
       {:phoenix, "~> 1.7.0"},
       {:phoenix_bakery, "~> 1.0", runtime: false},

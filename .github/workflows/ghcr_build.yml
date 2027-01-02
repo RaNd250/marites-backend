@@ -16,9 +16,6 @@ on:
       - "!.github/workflows/**" # Important: Exclude PRs related to .github/workflows from auto-run
       - "!.github/actions/**" # Important: Exclude PRs related to .github/actions from auto-run
 
-env:
-  REGISTRY_IMAGE: ghcr.io/${{ github.repository }}
-
 permissions:
   contents: read
   packages: write
@@ -32,12 +29,26 @@ jobs:
     if: needs.check_paths.outputs.githubfolder == 'false'
     uses: ./.github/workflows/check_if_pr_from_outside_repo.yml
 
+  repo_name:
+    name: Compute lowercase registry image name
+    runs-on: ubuntu-24.04
+    outputs:
+      image: ${{ steps.lowercase.outputs.image }}
+    steps:
+      - name: lowercase registry image name
+        # registry refs must be lowercase; github.repository preserves case
+        id: lowercase
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
   teslamate_build:
     name: Build images
     needs:
       - check_paths
       - check_if_pr_from_outside_repo
+      - repo_name
     if: needs.check_paths.outputs.githubfolder == 'false' && needs.check_if_pr_from_outside_repo.outputs.is_pr_from_outside_repo == 'false'
+    env:
+      REGISTRY_IMAGE: ${{ needs.repo_name.outputs.image }}
     strategy:
       fail-fast: false
       matrix:
@@ -73,9 +84,12 @@ jobs:
     needs:
       - check_paths
       - teslamate_build
+      - repo_name
     if: needs.check_paths.outputs.githubfolder == 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      REGISTRY_IMAGE: ${{ needs.repo_name.outputs.image }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -95,8 +109,11 @@ jobs:
     needs:
       - check_paths
       - check_if_pr_from_outside_repo
+      - repo_name
     if: needs.check_paths.outputs.githubfolder == 'false' && needs.check_if_pr_from_outside_repo.outputs.is_pr_from_outside_repo == 'false'
     runs-on: ubuntu-24.04
+    env:
+      REGISTRY_IMAGE: ${{ needs.repo_name.outputs.image }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
