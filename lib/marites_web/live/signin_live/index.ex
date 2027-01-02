@@ -54,9 +54,16 @@ defmodule MaritesWeb.SignInLive.Index do
       {:error, reason} ->
         message =
           case reason do
-            :token_refresh -> gettext("Tokens are invalid")
-            :account_locked -> gettext("Your Tesla account is locked due to too many failed sign in attempts. To unlock your account, reset your password")
-            _ -> inspect(reason)
+            :token_refresh ->
+              gettext("Tokens are invalid")
+
+            :account_locked ->
+              gettext(
+                "Your Tesla account is locked due to too many failed sign in attempts. To unlock your account, reset your password"
+              )
+
+            _ ->
+              inspect(reason)
           end
 
         {:noreply, assign(socket, error: message, task: nil)}

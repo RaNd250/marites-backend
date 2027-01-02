@@ -8,7 +8,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <.live_title suffix=" · Marites">
-      <%= assigns[:page_title] || "Home" %>
+      {assigns[:page_title] || "Home"}
     </.live_title>
     <link phx-track-static rel="stylesheet" href={Routes.static_path(@conn, "/assets/app.css")} />
     <link
@@ -42,7 +42,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="msapplication-TileColor" content="#ffffff" />
     <meta name="theme-color" content="#363636" />
-    <%= csrf_meta_tag() %>
+    {csrf_meta_tag()}
     <script>
       window.LIVE_PATH = "<%= Routes.static_path(@conn, "/live") %>";
       // Apply theme immediately to prevent flash
@@ -68,10 +68,10 @@
       <div class="container">
         <div class="navbar-brand">
           <a class="navbar-item" href={Routes.static_path(@conn, "/")}>
-            <%= img_tag(Routes.static_path(@conn, "/images/logo.svg"),
+            {img_tag(Routes.static_path(@conn, "/images/logo.svg"),
               alt: "Marites",
               width: "90px"
-            ) %>
+            )}
           </a>
 
           <a
@@ -96,12 +96,12 @@
                 </a>
                 <div class="navbar-dropdown is-boxed">
                   <%= for %{"title" => title, "uid" => uid} <- list_dashboards() do %>
-                    <%= link(title,
+                    {link(title,
                       to: "#{grafana_url}/d/#{uid}",
                       class: "navbar-item",
                       data_uid: uid,
                       target: "_blank"
-                    ) %>
+                    )}
                   <% end %>
                 </div>
               </div>
@@ -131,12 +131,11 @@
       class={["section", if(update, do: " full-height")]}
     >
       <div class="container">
-
         <%= Enum.map(@flash, fn {flash_key, flash_message} -> %>
-          <p class={"notification is-#{flash_key}"}><%= flash_message %></p>
+          <p class={"notification is-#{flash_key}"}>{flash_message}</p>
         <% end) %>
 
-        <%= @inner_content %>
+        {@inner_content}
       </div>
     </main>
 
@@ -147,11 +146,16 @@
               class: "button is-rounded is-text is-small has-text-grey", type: "button",
               target: "_blank", rel: "noopener noreferrer" do %>
             <span class="icon"><i class="mdi mdi-gift"></i></span>
-            <strong><%= [gettext("Update available"), ": ", update] %></strong>
+            <strong>{[gettext("Update available"), ": ", update]}</strong>
           <% end %>
         <% end %>
         <p class="is-size-7 has-text-grey">
-          <a href="https://github.com/RaNd250/marites-backend" target="_blank" rel="noopener noreferrer" class="has-text-grey">
+          <a
+            href="https://github.com/RaNd250/marites-backend"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="has-text-grey"
+          >
             Powered by TeslaMate &mdash; Source (AGPL-3.0)
           </a>
         </p>

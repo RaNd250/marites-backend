@@ -257,8 +257,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriberTest do
                      [retain: true, qos: 1]}}
 
     assert_receive {MqttPublisherMock,
-                    {:publish, "Marites/account_0/cars/0/state", "online",
-                     [retain: true, qos: 1]}}
+                    {:publish, "Marites/account_0/cars/0/state", "online", [retain: true, qos: 1]}}
 
     # Always published
     for key <- [
@@ -337,8 +336,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriberTest do
     send(pid, summary)
 
     assert_receive {MqttPublisherMock,
-                    {:publish, "Marites/cars/0/vin", "5YJSA1E26JF123456",
-                     [retain: true, qos: 1]}}
+                    {:publish, "Marites/cars/0/vin", "5YJSA1E26JF123456", [retain: true, qos: 1]}}
 
     send(pid, summary)
     refute_receive {MqttPublisherMock, {:publish, "Marites/cars/0/vin", _, _}}
@@ -346,8 +344,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriberTest do
     send(pid, %Summary{car: %Car{vin: "5YJSA1E26JF654321"}})
 
     assert_receive {MqttPublisherMock,
-                    {:publish, "Marites/cars/0/vin", "5YJSA1E26JF654321",
-                     [retain: true, qos: 1]}}
+                    {:publish, "Marites/cars/0/vin", "5YJSA1E26JF654321", [retain: true, qos: 1]}}
 
     send(pid, %Summary{car: %Car{vin: nil}})
     refute_receive {MqttPublisherMock, {:publish, "Marites/cars/0/vin", _, _}}
@@ -401,8 +398,7 @@ defmodule Marites.Mqtt.PubSub.VehicleSubscriberTest do
       send(pid, %Summary{outside_temp: value})
 
       assert_receive {MqttPublisherMock,
-                      {:publish, "Marites/cars/0/outside_temp", ^payload,
-                       [retain: true, qos: 1]}}
+                      {:publish, "Marites/cars/0/outside_temp", ^payload, [retain: true, qos: 1]}}
     end
   end
 

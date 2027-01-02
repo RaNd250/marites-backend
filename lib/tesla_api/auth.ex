@@ -24,6 +24,7 @@ defmodule TeslaApi.Auth do
   plug Tesla.Middleware.BaseUrl, System.get_env("TESLA_AUTH_HOST", "https://auth.tesla.com")
   plug Tesla.Middleware.Headers, @default_headers
   plug Tesla.Middleware.JSON
+
   plug Tesla.Middleware.Logger,
     log_level: &log_level/1,
     filter_headers: ["authorization"],
@@ -39,7 +40,8 @@ defmodule TeslaApi.Auth do
 
     case Tesla.get("#{base}#{path}/userinfo",
            headers: [{"authorization", "Bearer #{access_token}"}],
-           middleware: [Tesla.Middleware.JSON]) do
+           middleware: [Tesla.Middleware.JSON]
+         ) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
       {:ok, %{status: status}} -> {:error, "userinfo returned #{status}"}
       {:error, reason} -> {:error, reason}
