@@ -11,8 +11,12 @@ defmodule Marites.Vehicles.Vehicle.StaleTimestampTest do
     # The process restarts (e.g. a deploy) while the car is asleep: the open
     # `asleep` row began a minute ago, there is no previous response to compare
     # with, and the car reports a drive_state timestamp from an hour ago.
-    row_start = DateTime.utc_now() |> DateTime.add(-60, :second) |> DateTime.truncate(:millisecond)
-    stale_ts = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.to_unix(:millisecond)
+    row_start =
+      DateTime.utc_now() |> DateTime.add(-60, :second) |> DateTime.truncate(:millisecond)
+
+    stale_ts =
+      DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.to_unix(:millisecond)
+
     stale = online_event(drive_state: %{timestamp: stale_ts, latitude: 0.0, longitude: 0.0})
 
     events = [{:ok, stale}, {:ok, stale}, fn -> Process.sleep(10_000) end]

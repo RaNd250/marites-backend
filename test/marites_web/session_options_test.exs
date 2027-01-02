@@ -20,6 +20,7 @@ defmodule MaritesWeb.SessionOptionsTest do
 
   test "a Secure cookie is emitted with Secure, HttpOnly and SameSite=Strict" do
     opts = SessionOptions.build(true, "salt")
+
     conn =
       Plug.Test.conn(:get, "/")
       |> Map.put(:secret_key_base, String.duplicate("a", 64))

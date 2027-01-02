@@ -218,12 +218,12 @@ defmodule Marites.LocationsGeofencesTest do
         )
 
       assert {:ok, %GeoFence{id: geofence_id} = geofence} =
-                Locations.create_geofence(%{
-                  name: "foo",
-                  latitude: 52.514521,
-                  longitude: 13.350144,
-                  radius: 250
-                })
+               Locations.create_geofence(%{
+                 name: "foo",
+                 latitude: 52.514521,
+                 longitude: 13.350144,
+                 radius: 250
+               })
 
       assert %Drive{start_geofence_id: ^geofence_id} = Repo.get(Drive, drive_id)
 
@@ -232,7 +232,7 @@ defmodule Marites.LocationsGeofencesTest do
       # Reduce radius
 
       assert {:ok, %GeoFence{id: ^geofence_id}} =
-                Locations.update_geofence(geofence, %{radius: 10})
+               Locations.update_geofence(geofence, %{radius: 10})
 
       assert %Drive{start_geofence_id: nil} = Repo.get(Drive, drive_id)
       assert %ChargingProcess{geofence_id: nil} = Repo.get(ChargingProcess, cproc_id)
@@ -240,7 +240,7 @@ defmodule Marites.LocationsGeofencesTest do
       # Move geo-fence
 
       assert {:ok, %GeoFence{id: ^geofence_id}} =
-                Locations.update_geofence(geofence, %{latitude: 52.51500, longitude: 13.35100})
+               Locations.update_geofence(geofence, %{latitude: 52.51500, longitude: 13.35100})
 
       assert %Drive{start_geofence_id: ^geofence_id} = Repo.get(Drive, drive_id)
 

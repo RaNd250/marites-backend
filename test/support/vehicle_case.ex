@@ -46,6 +46,7 @@ defmodule Marites.VehicleCase do
          last_update: last,
          current_state: Keyword.get(opts, :current_state)}
       )
+
     {:ok, _pid} = start_supervised({ApiMock, name: api_name, events: events, pid: self()})
     {:ok, _pid} = start_supervised({SettingsMock, name: settings_name, pid: self()})
     {:ok, _pid} = start_supervised({VehiclesMock, name: vehicles_name, pid: self()})
